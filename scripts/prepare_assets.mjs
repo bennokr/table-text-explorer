@@ -1,7 +1,7 @@
 import { prepareDutchModel } from './prepare_dutch_model.mjs';
 import { restoreModelRelease } from './restore_model_release.mjs';
 import { sentenceModel } from '../src/sentence-vectors.js';
-import { copyFile, mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 const root = 'public/vendor';
@@ -25,9 +25,28 @@ async function download(url, path, expectedHash) {
   console.log(`${path}: ${data.length} bytes`);
 }
 
+// The CDN folder must match the installed runtime: wheels are built per Pyodide release.
+async function installedPyodideVersion() {
+  const info = JSON.parse(await readFile('node_modules/pyodide/package.json', 'utf8'));
+  return info.version;
+}
+
+// Wheels from an older release must not linger: they would be copied into dist and could be picked up by mistake.
+// The folder is only cleared when the release changes, so unchanged wheels keep their verified local copy.
+async function clearPyodideDirectoryOnNewRelease(directory, version) {
+  const marker = `${directory}/RELEASE`;
+  const previous = await readFile(marker, 'utf8').catch(() => null);
+  if (previous !== version) {
+    await rm(directory, { recursive: true, force: true });
+  }
+  await mkdir(directory, { recursive: true });
+  await writeFile(marker, version);
+}
+
 async function pythonAssets() {
   const directory = `${root}/pyodide`;
-  await mkdir(directory, { recursive: true });
+  const version = await installedPyodideVersion();
+  await clearPyodideDirectoryOnNewRelease(directory, version);
   const names = await readdir('node_modules/pyodide');
   for (const name of names) {
     if (/\.(js|mjs|wasm|zip|json)$/.test(name)) {
@@ -43,7 +62,7 @@ async function pythonAssets() {
     seen.add(name);
     const entry = lock.packages[name];
     pending.push(...entry.depends);
-    await download(`https://cdn.jsdelivr.net/pyodide/v0.29.0/full/${entry.file_name}`,
+    await download(`https://cdn.jsdelivr.net/pyodide/v${version}/full/${entry.file_name}`,
       `${directory}/${entry.file_name}`, entry.sha256);
   }
 }

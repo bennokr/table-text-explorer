@@ -32,6 +32,7 @@
     "test:quick": "npm test && npm run test:terms && npm run test:fold",
     "test:clustering": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --offline --cache-dir .cache/uv --script tests/check_clustering.py",
     "test:clustering:wasm": "node scripts/clustering_check.mjs",
+    "test:safari": "node tests/safari/smoke.mjs",
     "test:browser:smoke": "playwright test workspace layout",
     "test:browser:analysis": "playwright test analysis",
     "test:browser:models": "playwright test embeddings",
@@ -52,7 +53,7 @@
     "franc-min": "6.2.0",
     "linked-codebook": "0.11.0",
     "papaparse": "5.5.3",
-    "pyodide": "0.29.0",
+    "pyodide": "0.29.5",
     "umap-js": "1.4.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
