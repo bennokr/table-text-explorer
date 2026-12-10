@@ -37,6 +37,17 @@ example, disables GPU APIs, and blocks external/non-GET requests. Python/scikit-
 warm up even in UI-only journeys; pretrained models remain opt-in. Failures go to
 ignored `.cache/e2e/`; enable traces with `E2E_TRACE=1`.
 
+### Safari
+
+Playwright's WebKit build is not Safari. Safari 27.2 failed to load scipy's C++ module under Pyodide 0.29.0
+(`PyInit__ufuncs_cxx`, a C++ exception escaping a static initializer) while Playwright WebKit and Chrome loaded it,
+so Safari needs its own check. `npm run test:safari` (build first) drives the installed Safari through
+`safaridriver`: it imports a synthetic table, waits for scikit-learn and runs a clustering, and fails on a runtime
+that does not load, an error status, or a page error. One-time setup: Safari > Settings > Advanced > "Show features
+for web developers", then Develop > "Allow Remote Automation". It is not part of CI, which has no Safari.
+Pyodide is pinned to 0.29.5 for this reason; `scripts/prepare_assets.mjs` downloads the wheels of the installed
+version and clears the old ones when the version changes. After bumping Pyodide, run this test.
+
 ## GitHub Pages
 
 `.github/workflows/pages.yml` checks, tests and builds on every branch push and deploys `dist/` on pushes
@@ -52,7 +63,7 @@ tests and the bundle check; browser journeys and pretrained-model assets are not
 
 Ruff/ESLint cap complexity at 8 and statements per function at 35. AST checks cap
 each authored module at 250 statements, Python at 4055 total and JavaScript at
-13580 total. Imports, nested bodies, tooling and tests count. Generated files,
+13770 total. Imports, nested bodies, tooling and tests count. Generated files,
 dependencies and downloaded assets do not. No per-file exemptions apply.
 
 The JavaScript budget grew from the initial 3750-statement phrase-cloud application
@@ -200,6 +211,12 @@ list by position, `analysis.js` passes the graph to `umap.worker.js`, which hand
 The JavaScript budget rose a fifth time for nested JSON import, from 13365 to 13580 (about 215 statements, 55 of them tests; the JSON Lines reader in `table-readers.js` is about 20 of them). `src/flatten.js` (about 95)
 turns nested records into path-named columns, merges the strings of lists, and reads objects with many varying keys as lists of keys; `src/flatten-dialog.js`
 (about 35) shows the resulting columns and asks before importing; `parseTable` and `main.js` carry the flat version beside the original read.
+
+The JavaScript budget rose from 13580 to 13770. The committed tree was already at 13627, 47 over the old cap, so that much of the
+raise only settles the overdraft; the Safari work adds about 134 statements and the last 9 are slack. New code is the Safari smoke
+test `tests/safari/smoke.mjs` (about 115, the part that exists because Playwright's WebKit is not Safari), the Pyodide release handling in
+`scripts/prepare_assets.mjs` (about 14, so wheels always match the installed runtime) and the clustering check's module layout.
+Nothing was there to delete in exchange.
 
 ## Codebook reader
 

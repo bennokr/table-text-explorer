@@ -57,6 +57,7 @@ npm run check
 npm run build
 npm run check:bundle
 npm run test:browser       # build first; requires Playwright Chromium
+npm run test:safari        # build first; drives real Safari (see docs/maintenance.md)
 ```
 
 Serve `dist/` over HTTP. Production builds include approved public examples and
