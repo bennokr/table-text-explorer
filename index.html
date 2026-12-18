@@ -74,7 +74,7 @@
       <header class="panel-head"><h2 id="dataset-name">No table</h2>
         <label title="Temporarily show only highlighted records in this table; other views and fitted similarity maps stay unchanged"><input id="preview-selection" type="checkbox">Preview selection</label>
         <variable-picker id="table-columns" multiple aria-label="Visible table columns" caption="Show"></variable-picker><small id="table-count"></small><button type="button" class="help-hint" data-help="selection">?</button>
-        <button id="column-types" class="mini" title="Column types" aria-label="Column types">⚙</button></header>
+        <button id="column-types" class="mini" title="Columns and codebook" aria-label="Columns and codebook">⚙</button></header>
       <div id="table-scroll" class="scroll"></div>
     </section>
     <section class="panel" aria-label="Full record">
@@ -193,7 +193,13 @@
     <div class="dialog-actions"><p id="map-error" role="alert"></p><button type="button" data-close>Cancel</button><button id="map-submit" type="submit">Make similarity map</button></div>
   </form></dialog>
   <dialog id="column-types-dialog" aria-labelledby="column-types-title"><form id="column-types-form">
-    <h2 id="column-types-title">Column types</h2>
+    <h2 id="column-types-title">Columns and codebook</h2>
+    <fieldset><legend>Codebook <button type="button" class="help-hint" data-help="data#codebook">?</button></legend>
+      <div class="row"><span id="codebook-name"></span><button type="button" id="codebook-load">Load codebook…</button><button type="button" id="codebook-template">Download template</button><button type="button" id="codebook-remove">Remove codebook</button><input id="codebook-file" type="file" accept=".xlsx,.json" hidden></div>
+      <div id="codebook-preview" hidden><div id="codebook-summary"></div>
+        <div class="dialog-actions"><button type="button" id="codebook-discard">Discard</button><button type="button" id="codebook-apply">Apply codebook</button></div></div>
+      <p id="codebook-error" role="alert"></p>
+    </fieldset>
     <fieldset><legend>Type inference and overrides <button type="button" class="help-hint" data-help="data#column-types">?</button></legend>
       <div class="row"><label>Text categories: at most <input id="category-limit" type="number" min="2" max="100" required> distinct values</label></div>
       <div class="row"><label>Numeric categories: at most <input id="numeric-category-limit" type="number" min="2" max="100" required> distinct values</label></div>

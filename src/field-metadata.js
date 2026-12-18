@@ -9,7 +9,7 @@ export function schemaMetadata(schema, existing = {}) {
     const base = existing[field.name] ?? {};
     const metadata = fieldMetadata(field, base);
     metadata.identifier = Boolean(extension(field).identifying) || base.identifier;
-    metadata.missingValues = field.missingValues ?? schema.missingValues ?? [''];
+    metadata.missingValues = field.missingValues ?? schema.missingValues ?? base.missingValues ?? [''];
     return [field.name, metadata];
   });
   return { ...existing, ...Object.fromEntries(entries) };

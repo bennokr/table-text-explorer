@@ -1,5 +1,5 @@
 import { defaultConfig, defaultInputMode } from './default-config.js';
-import { inferSchema } from './schema.js';
+import { inferSchema, originalRows } from './schema.js';
 import { fieldLanguages, languageNote, languageSettings } from './language.js';
 import { Results } from './results.js';
 import { addResponseProfile } from './response-profile.js';
@@ -48,6 +48,7 @@ export class Dataset extends EventTarget {
   load({ rows, metadata = {}, name }) {
     this.rows = rows.map(row => Object.assign(Object.create(null), row));
     this.metadata = metadata;
+    this.described = { source: metadata, codebook: null }; // What the table brought, and a loaded codebook.
     this.tableColumns = null;
     this.config = defaultConfig();
     this.name = name;
@@ -104,13 +105,42 @@ export class Dataset extends EventTarget {
       JSON.stringify(config.overrides) !== JSON.stringify(this.config.overrides);
     this.config = config;
     if (!schemaChanged) { this.emit(Events.CONFIG); return; }
+    this.reinfer();
+    this.emit(Events.SCHEMA);
+    this.refresh();
+  }
+
+  // Types the table's own columns again. Annotations, result and computed columns stay as they are.
+  reinfer() {
     this.schemaRevision += 1;
-    const derived = this.fields.filter(field => field.derived || field.computed);
-    const originals = this.rows.map(row => Object.fromEntries(Object.entries(row)
-      .filter(([name]) => !derived.some(field => field.name === name))));
-    this.fields = [...inferSchema(originals, this.metadata, config), ...derived];
-    this.fields = this.fields.map(field => this.annotations.has(field.name)
-      ? { ...field, kind: 'categorical', annotation: true } : field);
+    const typed = new Map(inferSchema(originalRows(this), this.metadata, this.config).map(field => [field.name, field]));
+    this.fields = this.fields.map(field => typed.get(field.name) ?? field);
+  }
+
+  // A language setting follows new column descriptions only if the person had not changed it.
+  keepChosenLanguages(settings, previous) {
+    for (const key of ['language', 'vectorLanguage']) {
+      if (settings[key] !== (previous[key] ?? defaultConfig()[key])) { this.config[key] = settings[key]; }
+    }
+  }
+
+  // Replaces what is known about the columns (a codebook), keeping values, annotations, results, views and settings.
+  describe(metadata) {
+    const previous = languageSettings(this.languages);
+    const settings = { ...this.config };
+    this.metadata = metadata;
+    for (const { name } of this.fields.filter(field => field.computed)) {
+      for (const row of this.rows) { delete row[name]; }
+    }
+    this.fields = this.fields.filter(field => !field.computed);
+    this.reinfer();
+    this.detectLanguages(metadata);
+    this.keepChosenLanguages(settings, previous);
+    addResponseProfile(this);
+    const names = new Set(this.fields.map(field => field.name));
+    for (const view of this.views) {
+      if (view.color && !names.has(view.color)) { view.color = ''; }
+    }
     this.emit(Events.SCHEMA);
     this.refresh();
   }

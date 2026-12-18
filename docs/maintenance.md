@@ -63,7 +63,7 @@ tests and the bundle check; browser journeys and pretrained-model assets are not
 
 Ruff/ESLint cap complexity at 8 and statements per function at 35. AST checks cap
 each authored module at 250 statements, Python at 4055 total and JavaScript at
-13770 total. Imports, nested bodies, tooling and tests count. Generated files,
+14130 total. Imports, nested bodies, tooling and tests count. Generated files,
 dependencies and downloaded assets do not. No per-file exemptions apply.
 
 The JavaScript budget grew from the initial 3750-statement phrase-cloud application
@@ -217,6 +217,11 @@ raise only settles the overdraft; the Safari work adds about 134 statements and 
 test `tests/safari/smoke.mjs` (about 115, the part that exists because Playwright's WebKit is not Safari), the Pyodide release handling in
 `scripts/prepare_assets.mjs` (about 14, so wheels always match the installed runtime) and the clustering check's module layout.
 Nothing was there to delete in exchange.
+
+The JavaScript budget rose again, from 13770 to 14130, for loading codebooks onto an open table (about 360 statements, 110 of
+them tests; the budget was full). New code is `src/codebook.js` (reading, preview, apply), `src/codebook-template.js`
+(the pre-filled workbook), `src/codebook-panel.js` (the dialog part) and `Dataset.describe`. The workbook format, its
+reader and `schemaMetadata` are reused; nothing was there to delete in exchange.
 
 ## Codebook reader
 

@@ -40,12 +40,19 @@ function looksLikeIdentifier(unique, count) {
   return typeof unique[0] === 'string' && count > 20 && unique.length >= 0.95 * count && tokens;
 }
 
+// A codebook may type a code as a number where the table holds text (a CSV), or the other way round. A label
+// belongs to the value as the table holds it.
+function matchedLabels(labels = [], unique) {
+  const held = new Map(unique.map(value => [String(value), value]));
+  return labels.map(pair => (held.has(String(pair.value)) ? { ...pair, value: held.get(String(pair.value)) } : pair));
+}
+
 function inferField(name, rows, metadata, limits = categoryLimits()) {
   const values = rows.map(row => row[name]).filter(value => !missing(value, metadata));
   const unique = [...new Map(values.map(value => [keyOf(value), value])).values()];
   const base = { ...metadata, name, unique, count: values.length, missing: rows.length - values.length, identifier: metadata?.identifier ?? (isIdentifierName(name) || looksLikeIdentifier(unique, values.length)),
     empty: !values.length, constant: unique.length === 1,
-    storage: typeof values[0], label: metadata?.label, valueLabels: metadata?.valueLabels ?? [] };
+    storage: typeof values[0], label: metadata?.label, valueLabels: matchedLabels(metadata?.valueLabels, unique) };
   return { ...base, kind: kindOf(values, base, limits) };
 }
 
@@ -56,6 +63,14 @@ export function inferSchema(rows, metadata = {}, config = {}) {
     const kind = config.overrides && Object.hasOwn(config.overrides, name) ? config.overrides[name] : field.kind;
     return { ...field, kind };
   });
+}
+
+// Columns of the table itself, as opposed to annotations, result columns and computed ones.
+export const isOriginal = field => !field.derived && !field.annotation && !field.computed;
+
+export function originalRows(model) {
+  const names = model.fields.filter(isOriginal).map(field => field.name);
+  return model.rows.map(row => Object.fromEntries(names.map(name => [name, row[name]])));
 }
 
 export function numberOf(value, field) {

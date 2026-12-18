@@ -94,7 +94,7 @@ export class CompareBy {
   key(indexId, population) {
     const fields = candidateFields(this.model).map(field => `${field.name}:${field.kind}`).join('|');
     const sum = population.reduce((total, id) => total + id, 0);
-    return `${this.model.revision}:${indexId}:${population.length}:${sum}:${fields}`;
+    return `${this.model.revision}:${this.model.schemaRevision}:${indexId}:${population.length}:${sum}:${fields}`;
   }
 
   current() { return this.indexId ? this.screens.get(this.key(this.indexId, this.population())) : null; }

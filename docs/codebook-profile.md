@@ -96,9 +96,17 @@ examples manifest names each dataset's descriptor URLs. Generated metadata in
 public/demos is ignored. Dataset licenses and acquisition provenance remain in their
 existing attribution manifests, separate from variable metadata and UI defaults.
 
-This stage provides examples, conversion and demo consumption. A general codebook
-upload/review UI is future work. The adapter uses supported types/labels; it does not
+A codebook can also be loaded onto an open table (see below). The adapter uses supported types/labels; it does not
 claim full Table Schema validation or implement arbitrary type/format transformations.
+
+## Loading a codebook onto a table
+
+**Columns and codebook** accepts the workbook above or a Table Schema `.json` (`src/codebook.js`), previews the
+effect, and layers it over what the table brought itself (SAV metadata, an example's descriptors); removing it returns
+to that. `Dataset.describe` re-types the columns and rebuilds the response profile without touching annotations,
+results, views or analysis settings. A language setting changes only if the person had not changed it. Missing value
+ranges are reported in the preview and not applied. **Download template** (`src/codebook-template.js`) writes the
+current descriptions as the same workbook. REDCap dictionaries and DSV JSON-LD are not read yet.
 
 ## Import and inference
 
