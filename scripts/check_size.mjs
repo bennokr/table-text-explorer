@@ -34,4 +34,4 @@ for (const path of await files('.')) {
   if (count > 250) { throw new Error(`${path}: module exceeds 250 statements`); }
   total += count;
 }
-if (total > 14130) { throw new Error('JavaScript exceeds 14130 statements'); }
+if (total > 14265) { throw new Error('JavaScript exceeds 14265 statements'); }

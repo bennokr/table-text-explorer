@@ -31,7 +31,7 @@ class QuerySearch {
     $('#clear-filters').onclick = () => this.clear();
     model.on(Events.DESCRIPTION_QUERY, () => this.addPredicate());
     model.on(Events.SELECTION, () => this.selectionChanged());
-    model.on(Events.DATA, () => { this.lastSelection = model.selected; this.resetQuery(); });
+    model.on(Events.DATA, () => { this.lastSelection = model.selected; this.pinnedQuery = null; this.resetQuery(); });
     model.on(Events.BUSY, () => { if (!model.analysisBusy && this.queued) { queueMicrotask(() => this.apply()); } });
     analysis?.workers.addEventListener('idle', () => { if (this.queued) { this.apply(); } });
   }
@@ -143,7 +143,12 @@ class QuerySearch {
     finally { this.release(busy, generation); }
   }
 
+  highlightSettled() {
+    return !this.queued && this.field.text === this.appliedInput && !$('#search').hasAttribute('aria-invalid');
+  }
+
   pinHighlight() {
+    this.pinnedQuery = this.appliedInput;
     this.model.pinned = new Set(this.model.visible.filter(id => this.model.selected.has(id)));
     this.resetQuery();
     this.model.select([]);
@@ -185,6 +190,7 @@ class QuerySearch {
     this.resetQuery();
     this.model.select([]);
     this.model.pinned = null;
+    this.pinnedQuery = null;
     this.model.query = () => true;
     this.model.refresh();
     status('Filters cleared · existing similarity maps unchanged.');

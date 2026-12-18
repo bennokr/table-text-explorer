@@ -31,6 +31,7 @@ You can color a chart by any variable, but phrases are always counted in text co
 
 ## Buttons and hints
 
+- ⚑ opens **Mark as column…**, which captures highlighted or filtered records in a Boolean column.
 - ⚙ opens a modal of settings, with Cancel and Apply. ⋯ shows more controls inline, in the same row or card.
 - ＋ adds (a chart); × removes or clears; ⛶ expands a chart; ⠿ drags it; ↥ imports and ↧ exports.
 - A small **?** explains one setting in a sentence and opens its help page; a plain tooltip only names the button.

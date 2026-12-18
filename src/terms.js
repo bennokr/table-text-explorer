@@ -3,7 +3,7 @@ import { renderResult, showMessage } from './term-output.js';
 import { FacetIndex } from './facet-index.js';
 import { bindTermSettings, refreshDescriptionControls, showDescriptionHeading, termIndexState } from './term-settings.js';
 import { bindTermControls } from './term-controls.js';
-import { $ } from './dom.js';
+import { $, element } from './dom.js';
 import { clearTerms } from './term-view.js';
 import { refreshSizeChoices } from './size-choices.js';
 import { complete } from './status.js';
@@ -38,7 +38,12 @@ export class Terms {
   panel() {
     return {
       message: showMessage,
-      clear: () => { clearTerms($('#terms-results')); showDescriptionHeading(this.model); },
+      clear: message => {
+        const container = $('#terms-results');
+        clearTerms(container);
+        if (message) { container.append(element('p', { class: 'empty', text: message })); }
+        showDescriptionHeading(this.model);
+      },
       indexState: ready => termIndexState(ready, Boolean(this.model.rows.length)),
       render: (result, compare) => renderResult($('#terms-results'), result, compare, { model: this.model, views: this.views, tint: this.compare.tintField() }),
       heading: ({ size, by }) => showDescriptionHeading(this.model, size, by),

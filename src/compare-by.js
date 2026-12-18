@@ -9,7 +9,7 @@ import { mapColumn } from './term-regions.js';
 
 const MIN_POPULATION = 60;
 const CACHED_SCREENS = 6;
-const KINDS = ['Columns', 'Clusters', 'Annotations'];
+const KINDS = ['Columns', 'Clusters', 'Annotations', 'Saved selections'];
 
 // Source columns are grouped by their codebook group; clusters and annotations keep their own headings.
 function optionGroup(field, model) {
@@ -128,6 +128,10 @@ export class CompareBy {
     return field ? fieldGroups(this.model, field, population) : [];
   }
 
+  savedSelection() {
+    return this.model.fields.some(field => field.snapshot && `col:${field.name}` === this.value);
+  }
+
   labelFor(choice) {
     return String(choice).slice(4);
   }
@@ -144,13 +148,13 @@ export class CompareBy {
     return groups.length >= 2 ? { population, groups, choice, label: this.labelFor(choice), screen } : null;
   }
 
-  // Columns the screen found too sparse or too coarse to test are not offered at all.
+  // Saved selections stay available for manual comparisons even when the screen cannot score them.
   columnOptions(screen) {
     const results = new Map((screen?.columns ?? []).map(column => [column.name, column]));
     const lists = new Map(KINDS.map(kind => [kind, []]));
-    for (const field of candidateFields(this.model)) {
+    const eligible = field => field.snapshot || !screen || results.get(field.name)?.eligible;
+    for (const field of candidateFields(this.model).filter(eligible)) {
       const result = results.get(field.name);
-      if (screen && !result?.eligible) { continue; }
       const label = optionGroup(field, this.model);
       if (!lists.has(label)) { lists.set(label, []); }
       lists.get(label).push(new Option(columnLabel(field, result), `col:${field.name}`));

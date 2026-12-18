@@ -63,7 +63,7 @@ tests and the bundle check; browser journeys and pretrained-model assets are not
 
 Ruff/ESLint cap complexity at 8 and statements per function at 35. AST checks cap
 each authored module at 250 statements, Python at 4055 total and JavaScript at
-14130 total. Imports, nested bodies, tooling and tests count. Generated files,
+14265 total. Imports, nested bodies, tooling and tests count. Generated files,
 dependencies and downloaded assets do not. No per-file exemptions apply.
 
 The JavaScript budget grew from the initial 3750-statement phrase-cloud application
@@ -222,6 +222,12 @@ The JavaScript budget rose again, from 13770 to 14130, for loading codebooks ont
 them tests; the budget was full). New code is `src/codebook.js` (reading, preview, apply), `src/codebook-template.js`
 (the pre-filled workbook), `src/codebook-panel.js` (the dialog part) and `Dataset.describe`. The workbook format, its
 reader and `schemaMetadata` are reused; nothing was there to delete in exchange.
+
+The JavaScript budget rose from 14130 to 14265 for saved selection columns. The
+increase covers capturing a highlight or filtered set as Boolean values, the
+dialog and query-state checks, description-picker integration, and a browser
+test covering both capture scopes, query reuse and export. The feature reuses
+the existing table, query, color and export paths.
 
 ## Codebook reader
 

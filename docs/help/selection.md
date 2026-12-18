@@ -18,6 +18,14 @@ Filtering clears the query and highlight, retaining matching record IDs. The bot
 
 The × button clears selection and query while keeping filters. The reset-filter button restores all records. A changed brush clears the preview query; moving between records inside the same highlight keeps it. Table selection preview affects only the table.
 
+## Mark records as a column
+
+Use **⚑ Mark as column…** next to the filter button to keep a named copy of a highlight or the current filtered records. Choose which records to mark, enter a new column name, and choose **Create column**. The preview shows how many records go on each side, including records hidden by the current filter.
+
+The new column contains `true` for **Included** and `false` for **Outside saved set**. Records hidden by a filter are outside the saved set, even if they might have matched the original search. Membership is fixed when you create the column. Hover over its table heading to see the captured counts and the query, when available. Creating a column keeps the current highlight and filter in place.
+
+Find the column in search suggestions to highlight either value, then use the filter button to restrict the visible records. You can also color a chart or choose the column under **Saved selections** in the descriptions panel. The table export includes the column. Choose **All original records** in Exports to download both sides even while a filter is active.
+
 ## The search box
 
 The search box holds conditions as removable tokens, then the condition you are typing. Enter turns what you typed into a token; the next one narrows the query with AND, and a token's × (or Backspace on an empty field) widens it again. Clicking a phrase, a value or a cluster does the same. A query with OR or parentheses becomes one token. The × button at the right end clears everything.

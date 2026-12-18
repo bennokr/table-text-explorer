@@ -20,6 +20,7 @@ export function candidateFields(model) {
 
 export function columnKind(field) {
   if (field.derived) { return 'Clusters'; }
+  if (field.snapshot) { return 'Saved selections'; }
   return field.annotation ? 'Annotations' : 'Columns';
 }
 

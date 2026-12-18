@@ -83,6 +83,7 @@ export function numberOf(value, field) {
 export function categoryLabel(value, field) {
   if (missing(value, field)) { return '(missing)'; }
   const entry = field.valueLabels.find(pair => pair.value === value);
+  if (field.snapshot && entry) { return entry.label; }
   return entry ? `${value} · ${entry.label}` : String(value);
 }
 

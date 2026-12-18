@@ -26,6 +26,7 @@
       <ul id="suggest-list" class="suggest-list" role="listbox" aria-label="Suggestions" hidden></ul>
     </div>
     <button id="filter-selection" title="Filter to highlighted records" aria-label="Filter to highlighted records">⏷</button>
+    <button id="mark-selection" title="Mark as column…" aria-label="Mark as column…" disabled>⚑</button>
     <button id="clear-selection" title="Clear selection and query" aria-label="Clear selection and query">×</button>
     <button id="clear-filters" title="Clear all filters" aria-label="Clear all filters">↺</button>
     <button id="help" data-help="start" title="Help" aria-label="Help">?</button>
@@ -93,6 +94,13 @@
     <div id="row-divider" class="divider row-divider" role="separator" tabindex="0" aria-label="Resize top and bottom panels" aria-orientation="horizontal" aria-valuemin="30" aria-valuemax="75" aria-valuenow="57"></div>
   </main>
   <footer><span id="counts"></span><progress id="task-progress" hidden aria-label="Task progress"></progress><span id="status" role="status" aria-live="polite">Import a local file or choose an example. Your data stays on this machine.</span><span id="runtime-status" role="status" aria-label="Local analysis libraries" aria-atomic="true"><span id="python-status" class="runtime-component" data-state="idle" title="Python: not loaded yet">Py</span><span id="sklearn-status" class="runtime-component" data-state="idle" title="scikit-learn: not loaded yet">SK</span></span></footer>
+  <dialog id="mark-dialog" aria-labelledby="mark-title"><form id="mark-form">
+    <h2 id="mark-title">Mark as column <button type="button" class="help-hint" data-help="selection#mark-records-as-a-column">?</button></h2>
+    <div class="row"><label class="wide">Name <input id="mark-name" required autofocus></label></div>
+    <div class="row"><label>Records to mark <select id="mark-scope"></select></label></div>
+    <p id="mark-preview" aria-live="polite"></p>
+    <div class="dialog-actions"><p id="mark-error" role="alert"></p><button type="button" data-close>Cancel</button><button type="submit">Create column</button></div>
+  </form></dialog>
   <dialog id="phrase-dialog" aria-labelledby="phrase-title"><form id="phrase-form">
     <h2 id="phrase-title">Phrase counting settings</h2>
     <fieldset id="terms-config-controls"><legend>Preset</legend>

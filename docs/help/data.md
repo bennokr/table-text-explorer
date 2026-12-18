@@ -39,7 +39,7 @@ Load a [linked-codebook](https://github.com/bennokr/linked-codebook) workbook (`
 
 The export dialog downloads tables and individual saved analysis results; it does not save a reloadable workspace.
 
-Table downloads include original data, independent annotations and cluster name columns. Representations/maps retain embeddings or coordinates, input descriptions, groups and analysis settings. Removing a visualization card does not delete its saved analysis. All data and computation stay on this machine.
+Table downloads include original data, independent annotations, cluster name columns and [saved selection columns](selection.md#mark-records-as-a-column). Representations/maps retain embeddings or coordinates, input descriptions, groups and analysis settings. Removing a visualization card does not delete its saved analysis. All data and computation stay on this machine.
 
 ## Settings
 

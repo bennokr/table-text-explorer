@@ -50,7 +50,7 @@ export class TableView {
     const header = element('tr', {}, [element('th', { text: '#' })]);
     for (const field of this.fields) {
       const button = glyph(field.name, `Sort by ${field.name} · ${field.kind}`, () => this.sort(field));
-      header.append(element('th', { title: field.label ?? field.name }, [button,
+      header.append(element('th', { title: field.description ?? field.label ?? field.name }, [button,
         element('small', { text: field.kind })]));
     }
     this.table.replaceChildren(element('thead', {}, [header]), this.body);

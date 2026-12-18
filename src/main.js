@@ -8,6 +8,7 @@ import { Dataset } from './state.js';
 import { chooseFlattening } from './flatten-dialog.js';
 import { importTable, importExample, exportTable, cancelImport } from './importers.js';
 import { status, progress, complete, analysisControls } from './status.js';
+import { bindSavedSelection } from './saved-selection.js';
 import { bindSearch } from './search.js';
 import { TableView } from './table.js';
 import { recordViewer } from './record.js';
@@ -132,7 +133,7 @@ $('#analysis-inputs').onclick = openProjectionSettings;
 $('#cancel').onclick = () => { projection.cancel(); complete('Analysis cancelled. Existing fits retained.'); };
 bindImportExport();
 bindEmbeddingImport(model);
-bindSearch(model, analysis);
+bindSavedSelection(model, bindSearch(model, analysis), status);
 for (const type of [Events.DATA, Events.VIEW, Events.SELECTION, Events.SCHEMA, Events.BUSY]) { model.on(type, summary); }
 summary();
 examples();

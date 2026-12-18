@@ -1,12 +1,13 @@
 import { $, display, element, options } from './dom.js';
+import { categoryLabel } from './schema.js';
 import { Events } from './events.js';
 
 export function recordViewer(model, reportError) {
   const render = () => {
     const row = model.rows[model.active];
     $('#record-body').replaceChildren(...(row ? model.fields.map(field =>
-      element('div', { class: 'record-field' }, [element('dt', { text: field.name, title: field.label ?? '' }),
-        element('dd', { text: display(row[field.name]) })])) : [
+      element('div', { class: 'record-field' }, [element('dt', { text: field.name, title: field.description ?? field.label ?? '' }),
+        element('dd', { text: field.snapshot ? categoryLabel(row[field.name], field) : display(row[field.name]) })])) : [
       element('p', { class: 'empty', text: 'Select a point or record to inspect every variable.' })]));
     const position = model.visible.indexOf(model.active);
     $('#record-position').textContent = row ? `Row ${model.active + 1} · ${position + 1} / ${model.visible.length}` : 'No record';

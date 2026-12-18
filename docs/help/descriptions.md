@@ -30,6 +30,8 @@ Facet candidates include category values, booleans, missing/not-missing and fixe
 
 The screen is a descriptive statistic computed on this machine without fitting a model: text length is regressed out of the text vectors, and each column is scored by the share of the remaining variance its values explain (adjusted R²). Numbers are cut into quartiles first, so every column is on one scale. P-values come from 99 label shuffles within the records that have a value, Holm-corrected across columns; an effect below 0.01 never counts. Populations under 60 records are not screened. After a click adds a condition, the screen reruns inside the highlighted records, and the cloud compares them with the records before the last condition. The chips above the cloud show the path; remove one to widen it.
 
+Saved selection columns remain available for manual coloring even when they fall below the screen’s thresholds. A distinctive-phrases comparison still needs enough records on both sides.
+
 ## Phrase counting
 
 Phrase settings control the text columns, phrase lengths and stoplists for descriptions and phrase-based names. The automatic column choice favors longer, varied text with fewer missing values. Text maps start with these columns and let you change them for the map.

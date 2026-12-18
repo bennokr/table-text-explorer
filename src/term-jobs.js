@@ -99,6 +99,12 @@ export class TermJobs {
   }
 
   describeJob(compare) {
+    if (!compare && this.compare.savedSelection() && this.compare.mode(this.indexId) === 'columns') {
+      this.last = null;
+      this.result = null;
+      this.view.clear('Both sides of the saved selection need enough records for a comparison.');
+      return null;
+    }
     const payload = { ...this.query(compare), task: 'descriptions_describe' };
     if (!payload.subset.length) {
       this.last = null;
