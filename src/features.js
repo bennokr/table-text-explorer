@@ -20,13 +20,14 @@ export function featureCandidates(model) {
   return model.fields.filter(field => !field.derived && !field.computed).filter(accepts);
 }
 
-// The default text field is the one with the most words per record that differ between records: long, and
-// not a label repeated over many records (a dossier title is shared by dozens of motions).
+// Prefer substantial, varied text and discount columns by the share of records with no value.
 function wordsPerValue(field) {
   const sample = (field.unique ?? []).slice(0, 100);
   if (!sample.length) { return 0; }
   const words = sample.reduce((total, value) => total + String(value).split(/\s+/u).length, 0) / sample.length;
-  return words * Math.min(1, (field.unique.length / (field.count || field.unique.length)) * 2);
+  const count = field.count || field.unique.length;
+  const completeness = count / (count + (field.missing ?? 0));
+  return words * completeness * Math.min(1, (field.unique.length / count) * 2);
 }
 
 export function featureFields(model) {

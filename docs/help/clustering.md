@@ -16,7 +16,7 @@ Cluster a saved sentence-embedding representation, inspect distinctive phrases, 
 
 Clusters are candidate themes or profiles, not validated categories. One cluster per record can hide multiple themes in one text value. Original values and edited names remain intact when new analyses are created.
 
-Saved representations retain semantic/numeric features; a saved similarity map uses only its 2D coordinates. Filters and highlights do not change either fit. Maps follow adjacent legends for colors.
+Saved representations retain semantic/numeric features; a saved similarity map uses only its 2D coordinates. Filters and highlights do not change either fit. Maps follow adjacent cluster legends by default. Use the map’s Color by picker to choose another column, turn coloring off, or follow the legend again.
 
 ## Group stability
 

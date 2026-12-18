@@ -2,7 +2,7 @@ import { findVariables, selectionSummary } from './variable-options.js';
 import { pickerControls, renderPicker, pickerKey } from './variable-picker-dom.js';
 
 export class VariablePicker extends HTMLElement {
-  static observedAttributes = ['multiple', 'disabled', 'aria-label', 'caption', 'noun', 'title'];
+  static observedAttributes = ['multiple', 'disabled', 'aria-label', 'caption', 'noun', 'title', 'show-selected-names'];
   _variables = [];
   _selected = [];
   selectedOnly = false;
@@ -58,11 +58,16 @@ export class VariablePicker extends HTMLElement {
     panel.addEventListener('toggle', () => trigger.setAttribute('aria-expanded', String(panel.matches(':popover-open'))));
   }
 
+  summary() {
+    const names = this.hasAttribute('show-selected-names') && this.selected.join(', ');
+    return names || selectionSummary(this.variables, this.selected, this.multiple, this.getAttribute('noun') ?? undefined);
+  }
+
   update() {
     if (!this.controls) { return; }
     const { trigger, panel } = this.controls;
     const label = this.getAttribute('aria-label') || 'Choose variables';
-    const summary = selectionSummary(this.variables, this.selected, this.multiple, this.getAttribute('noun') ?? undefined);
+    const summary = this.summary();
     const caption = this.getAttribute('caption');
     trigger.textContent = caption ? `${caption} · ${summary}` : summary;
     trigger.title = this.title || summary;

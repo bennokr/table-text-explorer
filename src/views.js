@@ -65,6 +65,10 @@ export class Views {
     const added = view ?? this.insert({ ...config, id: this.model.nextViewId() });
     if (view) { Object.assign(view, config); }
     if (view && !isResultView(view.type)) { delete view.resultId; }
+    if (view && view.type !== 'map') {
+      delete view.legendId;
+      delete view.manualColor;
+    }
     this.model.emit(Events.VIEWS);
     return added;
   }

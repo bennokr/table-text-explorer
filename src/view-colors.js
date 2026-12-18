@@ -7,7 +7,7 @@ export function synchronizeViewColors(model) {
       .find(candidate => candidate?.type === 'legend' && model.resultFor(candidate)?.columns);
     if (neighbor) {
       view.legendId = neighbor.id;
-      view.color = model.resultFor(neighbor).columns.name;
+      if (!view.manualColor) { view.color = model.resultFor(neighbor).columns.name; }
     } else { delete view.legendId; }
   });
 }

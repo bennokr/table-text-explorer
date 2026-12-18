@@ -34,21 +34,19 @@ function missingSummary(model, selected) {
   return `${counts.rules} columns have routing rules · ${blanks.join(' · ')}`;
 }
 
-export function featureList(model, base) {
+function featureList(model, base, textSelection) {
   const config = { ...base, mode: $('#feature-mode').value };
   options($('#field-combine'), fieldCombinationOptions(config.mode), $('#field-combine').value);
   if (config.mode !== base.mode) { config.features = null; }
   const temporary = { fields: model.fields, config };
-  const lexical = ['text', 'words'].includes(config.mode);
-  const selected = lexical ? phraseSettings(model).fields : featureFields(temporary).map(field => field.name);
-  $('#lexical-settings-note').hidden = !lexical;
-  $('#feature-list').hidden = lexical;
-  $('#shared-fields').textContent = `${selected.length} shared text columns · Change phrase settings`;
+  const text = isTextMode(config.mode);
+  const selected = text ? textSelection : featureFields(temporary).map(field => field.name);
   const picker = $('#feature-list');
   picker.variables = variableOptions(featureCandidates(temporary), model.rows.length);
   picker.selected = selected;
   const refresh = () => {
-    showSections(model, config.mode, picker.selected);
+    const names = picker.selected;
+    showSections(model, config.mode, names);
     if (config.mode === 'survey') { $('#survey-missing-summary').textContent = missingSummary(model, picker.selected); }
     renderFieldOptions(model, picker.selected, config.mode);
   };
@@ -59,8 +57,7 @@ export function featureList(model, base) {
 
 export function readMapConfig(model) {
   return { ...model.config, phrases: phraseSettings(model), mode: $('#feature-mode').value, language: model.config.language,
-    features: ['text', 'words'].includes($('#feature-mode').value) ? phraseSettings(model).fields
-      : $('#feature-list').selected,
+    features: $('#feature-list').selected,
     stopwords: model.config.stopwords, neighbors: Number($('#neighbors').value),
     epochs: Number($('#epochs').value), vectorLanguage: $('#vector-language').value,
     pooling: $('#word-pooling').value, combine: $('#field-combine').value,
@@ -72,7 +69,21 @@ export function readMapConfig(model) {
       common: $('#survey-common').checked } };
 }
 
-export function fillMapConfig(model, config, method) {
+const isTextMode = mode => ['text', 'words', 'sentences'].includes(mode);
+
+function mapColumns(model, config, saved) {
+  const mode = $('#feature-mode');
+  let previous = mode.value;
+  let textSelection = (saved && isTextMode(config.mode) ? config.features : null) ?? phraseSettings(model).fields;
+  featureList(model, config, textSelection);
+  mode.onchange = () => {
+    if (isTextMode(previous)) { textSelection = $('#feature-list').selected; }
+    featureList(model, config, textSelection);
+    previous = mode.value;
+  };
+}
+
+export function fillMapConfig(model, config, method, saved) {
   const combine = config.combine === 'description-mean' ? 'mean' : config.combine;
   options($('#field-combine'), fieldCombinationOptions(config.mode), combine);
   resetFieldOptions(config);
@@ -89,5 +100,5 @@ export function fillMapConfig(model, config, method) {
     'sentence-model': sentenceModel, 'sentence-chunking': config.sentenceChunking,
     'word-pooling': config.pooling, 'field-combine': combine, 'map-method': methodChoice(method) };
   for (const [id, value] of Object.entries(controls)) { $(`#${id}`).value = value; }
-  featureList(model, config);
+  mapColumns(model, config, saved);
 }

@@ -80,8 +80,7 @@ export function tintKey(model, field) {
   return colorKey(chips, notes);
 }
 
-// The key under a map, scatter or bar card. It shows when the card is colored by a column and no legend card
-// is paired with the map; a paired legend card already says what the colors mean.
+// The key under a map, scatter or bar card. A map following its adjacent legend uses that card as its key.
 export class CardColorKey {
   signature = '';
 
@@ -96,7 +95,7 @@ export class CardColorKey {
 
   field() {
     const { config, model } = this;
-    if (!isColorView(config.type) || config.legendId || !config.color) { return null; }
+    if (!isColorView(config.type) || !config.color || (config.legendId && !config.manualColor)) { return null; }
     return model.fields.find(field => field.name === config.color) ?? null;
   }
 

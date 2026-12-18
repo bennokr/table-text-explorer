@@ -43,3 +43,13 @@ test('a survey map does not narrow the phrase cloud to the survey columns', () =
   retainPhraseSettings(model);
   assert.deepEqual(model.phraseConfig.fields, original);
 });
+
+test('automatic phrase columns discount text with many missing values', () => {
+  const model = new Dataset();
+  const rows = Array.from({ length: 60 }, (_, i) => ({
+    complete: `A short answer with example ${i}`,
+    sparse: i < 10 ? `A substantially longer answer with many different words in example number ${i}` : '',
+  }));
+  model.load({ name: 'responses', rows });
+  assert.deepEqual(phraseSettings(model).fields, ['complete']);
+});

@@ -2,7 +2,7 @@ import { $ } from './dom.js';
 import { sentenceSettings } from './sentence-vectors.js';
 import { featureFields } from './features.js';
 import { columnTypes } from './column-types.js';
-import { featureList, readMapConfig, fillMapConfig } from './map-form.js';
+import { readMapConfig, fillMapConfig } from './map-form.js';
 import { mapName, suggestName, uniqueAnalysisName } from './analysis-names.js';
 import { combiningControls } from './map-fields.js';
 import { retainPhraseSettings } from './phrase-config.js';
@@ -13,14 +13,9 @@ class SimilarityMaps {
     this.model = model;
     this.projection = projection;
     model.on(Events.BUSY, () => { $('#map-submit').disabled = model.analysisBusy; });
-    $('#feature-mode').onchange = () => { featureList(model, this.base); this.name(); };
     $('#field-combine').onchange = combiningControls;
     $('#group-identity').oninput = combiningControls;
     $('#survey-text-weight').oninput = combiningControls;
-    $('#shared-fields').onclick = () => $('#phrase-settings').click();
-    model.on(Events.PHRASE_SETTINGS, () => {
-      if ($('#map-dialog').open && ['text', 'words'].includes($('#feature-mode').value)) { featureList(model, this.base); this.name(); }
-    });
     $('#map-method').onchange = () => this.controls();
     $('#map-form').onchange = () => this.name();
     $('#map-form').oninput = event => { if (event.target.id !== 'map-name') { this.name(); } };
@@ -31,13 +26,13 @@ class SimilarityMaps {
     const isMap = view && view.type === 'map';
     const saved = isMap ? this.model.resultFor(view) : null;
     this.targetViewId = isMap && !saved ? view.id : null;
-    this.base = saved ? saved.config : this.model.config;
+    this.saved = saved;
     return saved ? saved.method : this.model.config.mapMethod || 'umap';
   }
 
   open(view) {
     const method = this.context(view);
-    fillMapConfig(this.model, this.base, method);
+    fillMapConfig(this.model, this.saved?.config ?? this.model.config, method, Boolean(this.saved));
     $('#map-name').value = '';
     $('#map-error').textContent = '';
     this.controls();

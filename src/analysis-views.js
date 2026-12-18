@@ -19,7 +19,7 @@ function relatedMap(map, clustering) {
 export function showClustering(model, result) {
   const maps = model.views.filter(view => view.type === 'map');
   for (const view of maps) {
-    if (relatedMap(model.resultFor(view), result)) { view.color = result.columns.name; }
+    if (!view.manualColor && relatedMap(model.resultFor(view), result)) { view.color = result.columns.name; }
   }
   const view = card(model, { type: 'legend', resultId: result.id });
   // The legend goes right after its map, so the color key sits next to what it colors.

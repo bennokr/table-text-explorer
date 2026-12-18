@@ -1,4 +1,4 @@
-import { test, expect, importRows, query, snapshot, idle, mapForm, finishMap } from './fixtures.mjs';
+import { test, expect, importRows, query, snapshot, idle, mapForm, finishMap, fields, records } from './fixtures.mjs';
 
 async function buildIndex(page) {
   await query(page, 'group:camera');
@@ -53,10 +53,21 @@ async function cluster(page, method) {
 async function adjacentLegend(page) {
   // The legend is placed right after its map, so the map is already colored by the clusters.
   expect((await snapshot(page)).views.map(view => view.type).slice(0, 2)).toEqual(['map', 'legend']);
-  const color = page.locator('.view-card').first().getByRole('button', { name: 'Color by', exact: true });
-  await expect(color).toBeDisabled();
-  const selected = await page.locator('.view-card').first().locator('variable-picker[aria-label="Color by"]').evaluate(picker => picker.selected[0]);
-  expect(selected).toContain(' · name');
+  const card = page.locator('.view-card').first();
+  const color = card.getByRole('button', { name: 'Color by', exact: true });
+  await expect(color).toHaveText('Follow adjacent legend');
+  await color.click();
+  await card.getByRole('button', { name: /^group\b/ }).click();
+  await expect(color).toHaveText('group');
+  await expect(card.locator('.color-key .legend-value')).toHaveCount(2);
+  await color.click();
+  await card.getByRole('button', { name: 'None', exact: true }).click();
+  await expect(color).toHaveText('None');
+  await expect(card.locator('.color-key')).toBeHidden();
+  await color.click();
+  await card.getByRole('button', { name: 'Follow adjacent legend', exact: true }).click();
+  await expect(color).toHaveText('Follow adjacent legend');
+  await expect(card.locator('.color-key')).toBeHidden();
 }
 
 async function treeAndDescriptions(page) {
@@ -117,4 +128,22 @@ test('analysis: map creation, phrase highlighting, tree naming and scrubbing aft
   await densitySelection(page);
   expect((await snapshot(page)).coordinates).toEqual(coordinates);
   expect(models).toEqual([]);
+});
+
+test('text map methods share an editable draft initialized from the phrase columns', async ({ app: { page } }) => {
+  await importRows(page, records.map(row => ({ ...row, notes: 'Short note' })));
+  await mapForm(page, 'text');
+  const picker = page.locator('#feature-list .vp-trigger');
+  const dialog = page.locator('#map-dialog');
+  const top = (await dialog.boundingBox()).y;
+  await expect(picker).toHaveText('Input · text');
+  await fields(page, ['text', 'notes']);
+  for (const mode of ['words', 'sentences', 'table', 'text']) {
+    await page.selectOption('#feature-mode', mode);
+    expect((await dialog.boundingBox()).y).toBe(top);
+    if (mode !== 'table') { await expect(picker).toHaveText('Input · text, notes'); }
+  }
+  await page.press('#feature-mode', 'Escape');
+  await mapForm(page, 'words');
+  await expect(picker).toHaveText('Input · text');
 });

@@ -5,6 +5,8 @@ import { categorical } from './schema.js';
 import { eligibleFields, isProjection, isResultView, isColorView, viewTypes, changeViewType } from './view-config.js';
 import { Events } from './events.js';
 
+const FOLLOW_LEGEND = '\x00follow-legend';
+
 function resultSelect(label, name, change) {
   const select = element('select', { 'aria-label': name, onchange: event => change(event.target.value) });
   return { select, label: element('label', { class: 'control' }, [element('abbr', { text: `${label}:`, title: name }), select]) };
@@ -32,7 +34,8 @@ export class ViewEditor {
     this.y = fieldPicker('Y', 'Y column', y => change({ y }));
     this.legend = resultSelect('L', 'Clustering', resultId => change({ resultId }));
     this.map = resultSelect('M', 'Similarity map', resultId => change({ resultId }));
-    this.color = fieldPicker('C', 'Color by', color => change({ color }));
+    this.color = fieldPicker('C', 'Color by', color => change({ color: color === FOLLOW_LEGEND ? config.color : color,
+      manualColor: config.type === 'map' && color !== FOLLOW_LEGEND }));
     this.fields = element('div', { class: 'controls' }, [this.map.label, this.legend.label, this.x.label, this.y.label, this.color.label]);
     this.name = element('input', { 'aria-label': 'View name', placeholder: 'Automatic name',
       onchange: event => change({ title: event.target.value.trim() }) });
@@ -46,7 +49,7 @@ export class ViewEditor {
 
   sync() {
     const view = this.config;
-    const key = JSON.stringify([view.type, view.x, view.y, view.color, view.bins, view.title, view.resultId, view.legendId,
+    const key = JSON.stringify([view.type, view.x, view.y, view.color, view.bins, view.title, view.resultId, view.legendId, view.manualColor,
       this.model.results.list().filter(result => result.kind !== 'representation').map(result => [result.id, result.mapName, result.name]),
       this.model.fields.map(field => [field.name, field.kind, field.missing])]);
     if (key === this.key) { return; }
@@ -56,8 +59,7 @@ export class ViewEditor {
     const axes = view.type === 'scatter' ? [{ id: '', label: '# Row' }, ...fields] : fields;
     pickerOptions(this.x.select, axes, view.x);
     pickerOptions(this.y.select, axes, view.y);
-    const colors = variableOptions(this.model.fields.filter(categorical), this.model.rows.length);
-    pickerOptions(this.color.select, [{ id: '', label: 'None' }, ...colors], view.color);
+    this.syncColor(view);
     const maps = this.model.results.list('projection').map(result => [result.id, result.mapName ?? result.name]);
     options(this.map.select, [['', 'Choose map…'], ...maps], view.resultId);
     const clusters = this.model.results.list('clustering').map(result => [result.id, result.name]);
@@ -71,17 +73,14 @@ export class ViewEditor {
     this.bins.value = view.bins || '';
     this.name.value = view.title || '';
     for (const item of [this.map, this.legend]) { item.select.title = item.select.selectedOptions[0]?.textContent || 'None'; }
-    this.syncColor();
+  }
+
+  syncColor(view) {
+    const colors = variableOptions(this.model.fields.filter(categorical), this.model.rows.length);
+    const choices = [{ id: '', label: 'None' }, ...colors];
+    if (view.legendId) { choices.unshift({ id: FOLLOW_LEGEND, label: 'Follow adjacent legend' }); }
+    pickerOptions(this.color.select, choices, view.legendId && !view.manualColor ? FOLLOW_LEGEND : view.color);
   }
 
   destroy() { this.cleanup(); }
-
-  syncColor() {
-    const linked = Boolean(this.config.legendId);
-    this.color.select.disabled = linked;
-    this.color.select.setAttribute('aria-description', linked ? 'Colors follow the adjacent cluster legend.' : 'Choose a color column.');
-    const name = this.config.color || 'None';
-    this.color.select.title = linked ? `${name} · follows adjacent legend` : name;
-  }
-
 }
